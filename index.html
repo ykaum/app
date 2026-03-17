@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>スロットゲーム</title>
+<style>
+    body {
+        margin: 0;
+        font-family: sans-serif;
+        background: #111;
+        color: #fff;
+        text-align: center;
+    }
+
+    h1 {
+        margin-top: 20px;
+    }
+
+    .slot-container {
+        display: flex;
+        justify-content: center;
+        margin: 30px 0;
+        gap: 10px;
+    }
+
+    .reel {
+        width: 80px;
+        height: 80px;
+        background: #222;
+        border: 3px solid #555;
+        border-radius: 10px;
+        font-size: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    button {
+        padding: 15px 30px;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        background: gold;
+        color: #000;
+        cursor: pointer;
+    }
+
+    button:active {
+        transform: scale(0.95);
+    }
+
+    .result {
+        margin-top: 20px;
+        font-size: 20px;
+    }
+</style>
+</head>
+<body>
+
+<h1>🎰 スロットゲーム</h1>
+
+<div class="slot-container">
+    <div class="reel" id="reel1">❓</div>
+    <div class="reel" id="reel2">❓</div>
+    <div class="reel" id="reel3">❓</div>
+</div>
+
+<button onclick="spin()">スピン！</button>
+
+<div class="result" id="result"></div>
+
+<script>
+const symbols = ["🍒", "🍋", "🔔", "⭐", "💎", "7️⃣"];
+
+function getRandomSymbol() {
+    return symbols[Math.floor(Math.random() * symbols.length)];
+}
+
+function spinReel(reel, delay) {
+    return new Promise(resolve => {
+        let count = 0;
+        const interval = setInterval(() => {
+            reel.textContent = getRandomSymbol();
+            count++;
+            if (count > 15) {
+                clearInterval(interval);
+                resolve(reel.textContent);
+            }
+        }, delay);
+    });
+}
+
+async function spin() {
+    const reel1 = document.getElementById("reel1");
+    const reel2 = document.getElementById("reel2");
+    const reel3 = document.getElementById("reel3");
+    const result = document.getElementById("result");
+
+    result.textContent = "回転中...";
+
+    const r1 = spinReel(reel1, 50);
+    const r2 = spinReel(reel2, 70);
+    const r3 = spinReel(reel3, 90);
+
+    const results = await Promise.all([r1, r2, r3]);
+
+    if (results[0] === results[1] && results[1] === results[2]) {
+        result.textContent = "🎉 大当たり！";
+    } else if (
+        results[0] === results[1] ||
+        results[1] === results[2] ||
+        results[0] === results[2]
+    ) {
+        result.textContent = "✨ 惜しい！2つ揃い！";
+    } else {
+        result.textContent = "😢 ハズレ";
+    }
+}
+</script>
+
+</body>
+</html>
